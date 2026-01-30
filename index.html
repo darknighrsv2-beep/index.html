@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Elegí tu experiencia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* PARTICULAS */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* CONTENIDO */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.content {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+}
+
+/* TITULOS */
+h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 14px;
+  opacity: 0.75;
+  margin-bottom: 30px;
+}
+
+/* OPCIONES */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.option {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  border: 2px solid #1e293b;
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.option:hover {
+  background: rgba(17, 28, 54, 0.75);
+}
+
+.option.selected {
+  border-color: #3b82f6;
+  background: rgba(16, 36, 71, 0.85);
+  box-shadow: 0 0 18px rgba(59,130,246,0.6);
+}
+
+/* BOTON */
+button {
+  width: 100%;
+  padding: 18px;
+  border-radius: 16px;
+  border: none;
+  background: #3b82f6;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.footer {
+  margin-top: 16px;
+  font-size: 11px;
+  opacity: 0.6;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="wrapper">
+  <div class="content">
+    <h1>🎮 Elegí tu experiencia</h1>
+    <div class="subtitle">Seleccioná un juego para continuar</div>
+
+    <div class="options">
+      <div class="option" data-link="https://goo.su/5jZkIb">Blox Fruits</div>
+      <div class="option" data-link="https://goo.su/vP4zUW">Adopt Me</div>
+      <div class="option" data-link="https://goo.su/AXZMNi">Murder Mystery 2</div>
+      <div class="option" data-link="https://goo.su/zuSS">Grow a Garden</div>
+      <div class="option" data-link="https://goo.su/zZ0f">Fisch / Fish It</div>
+      <div class="option" data-link="https://2cm.es/1nO9Q">Robux Profile</div>
+    </div>
+
+    <button id="join" disabled>Unirte a la experiencia</button>
+
+    <div class="footer">
+      Página informativa • No afiliada a Roblox
+    </div>
+  </div>
+</div>
+
+<script>
+/* SELECCION */
+let link = null;
+const options = document.querySelectorAll('.option');
+const btn = document.getElementById('join');
+
+options.forEach(o => {
+  o.onclick = () => {
+    options.forEach(x => x.classList.remove('selected'));
+    o.classList.add('selected');
+    link = o.dataset.link;
+    btn.disabled = false;
+  };
+});
+
+btn.onclick = () => {
+  if (link) window.location.href = link;
+};
+
+/* PARTICULAS */
+const c = document.getElementById("bg");
+const ctx = c.getContext("2d");
+
+function resize() {
+  c.width = innerWidth;
+  c.height = innerHeight;
+}
+resize();
+onresize = resize;
+
+const dots = [];
+for (let i = 0; i < 140; i++) {
+  dots.push({
+    x: Math.random() * c.width,
+    y: Math.random() * c.height,
+    vx: (Math.random() - 0.5) * 1.2,
+    vy: (Math.random() - 0.5) * 1.2
+  });
+}
+
+function animate() {
+  ctx.clearRect(0,0,c.width,c.height);
+
+  dots.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+
+    if (p.x < 0 || p.x > c.width) p.vx *= -1;
+    if (p.y < 0 || p.y > c.height) p.vy *= -1;
+
+    ctx.fillStyle = "#3b82f6";
+    ctx.fillRect(p.x, p.y, 2, 2);
+  });
+
+  for (let i = 0; i < dots.length; i++) {
+    for (let j = i; j < dots.length; j++) {
+      const dx = dots[i].x - dots[j].x;
+      const dy = dots[i].y - dots[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        ctx.strokeStyle = "rgba(59,130,246,0.15)";
+        ctx.beginPath();
+        ctx.moveTo(dots[i].x, dots[i].y);
+        ctx.lineTo(dots[j].x, dots[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
